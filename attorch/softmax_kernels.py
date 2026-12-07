@@ -74,7 +74,7 @@ def softmax_forward_kernel(
     # This program processes BLOCK_SIZE_BATCH rows and BLOCK_SIZE_FEAT columns.
     batch_pid = tl.program_id(axis=0)
 
-    batch_offset = batch_pid * BLOCK_SIZE_BATCH + tl.arange(0, BLOCK_SIZE_BATCH)
+    batch_offset = batch_pid.to(tl.int64) * BLOCK_SIZE_BATCH + tl.arange(0, BLOCK_SIZE_BATCH)
     feat_offset = tl.arange(0, BLOCK_SIZE_FEAT)
 
     batch_mask = batch_offset < batch_dim
@@ -151,7 +151,7 @@ def softmax_backward_kernel(
     # This program processes a single row and BLOCK_SIZE_FEAT columns.
     batch_pid = tl.program_id(axis=0)
 
-    batch_offset = batch_pid * BLOCK_SIZE_BATCH + tl.arange(0, BLOCK_SIZE_BATCH)
+    batch_offset = batch_pid.to(tl.int64) * BLOCK_SIZE_BATCH + tl.arange(0, BLOCK_SIZE_BATCH)
     feat_offset = tl.arange(0, BLOCK_SIZE_FEAT)
 
     batch_mask = batch_offset < batch_dim
