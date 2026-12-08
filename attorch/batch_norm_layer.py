@@ -100,10 +100,6 @@ class BatchNormAutoGrad(torch.autograd.Function):
                          (affine and weight.requires_grad) or
                          (affine and bias.requires_grad))
 
-        if not training:
-            assert not requires_grad, 'Evaluation mode can be activated if and only if gradients are turned off.'
-
-
         param = None
         if act_func is not None and '_' in act_func:
             comps = act_func.split('_')
@@ -127,6 +123,13 @@ class BatchNormAutoGrad(torch.autograd.Function):
         batch_dim, feat_dim, spatial_dim = input_3d.shape
         output = torch.empty_like(input_3d)
         pre_act = torch.empty_like(input_3d) if save_pre_act else output
+
+        if training:
+            assert batch_dim * spatial_dim > 1, 'There must be at least two values per channel during training; ' \
+                f'shape {input.shape} is invalid.'
+
+        else:
+            assert not requires_grad, 'Evaluation mode can be activated if and only if gradients are turned off.'
 
         if requires_grad:
             mean = torch.empty(feat_dim,
